@@ -128,7 +128,7 @@ brew install <name>
 ```
 
 CI (`.github/workflows/tests.yml`) runs Homebrew style and audit checks on pushes
-to `main` and on pull requests.
+to `trunk` and on pull requests.
 
 ## Releasing a new version
 
