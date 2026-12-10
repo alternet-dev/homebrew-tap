@@ -39,12 +39,12 @@ brew upgrade                   # every formula
 brew upgrade wavefront-bundle  # one formula
 ```
 
-## Publishing from an upstream (recommended)
+## Publishing from an upstream
 
-Both formulae here follow this pattern: the upstream's release workflow renders
-its formula and pushes it to this tap automatically on each tag. See the
-`update-tap` job in `alternet-dev/wavefront`'s and `alternet-dev/wss-mux`'s
-`.github/workflows/release.yml` for working examples.
+The wavefront and wss-mux release workflows automatically update their formulae
+in this tap on each release tag. See the `update-tap` job in
+`alternet-dev/wavefront` and the `homebrew-tap` job in `alternet-dev/wss-mux`.
+Both jobs live in `.github/workflows/release.yml` in their upstream repositories.
 
 The pattern:
 
@@ -61,8 +61,6 @@ The pattern:
    upstream, extend the App's credential secrets at the org level
    (`vars.HOMEBREW_TAP_APP_ID`, `secrets.HOMEBREW_TAP_APP_PRIVATE_KEY`) to include
    that repo — no per-upstream PAT.
-
-The manual flow below remains available for tools that don't use this pattern.
 
 ## Adding a formula
 
@@ -129,26 +127,22 @@ brew audit --tap alternet-dev/tap
 brew install <name>
 ```
 
-CI (`.github/workflows/tests.yml`) runs the same style + audit checks on every
-pull request.
+CI (`.github/workflows/tests.yml`) runs Homebrew style and audit checks on pushes
+to `trunk` and on pull requests.
 
 ## Releasing a new version
 
-For tools using the upstream-driven pattern (both formulae here today), cutting
-a new tag on the upstream automatically pushes the rendered formula to this
-tap — no manual step.
+Tag the release in the upstream repository. The release workflow publishes the
+rendered formula to this tap.
 
 `brew livecheck <formula>` reports when an upstream tag is newer than the
 formula on the tap.
-
-The `bump formula` workflow in `.github/workflows/bump.yml` is a legacy fallback
-for source-built formulae and is not used by any current formula.
 
 ## Repository layout
 
 ```
 Formula/            one .rb per tool
-.github/workflows/  tap audit (tests.yml) and legacy bump (bump.yml)
+.github/workflows/  tap checks (tests.yml)
 ```
 
 ## License
