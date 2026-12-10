@@ -1,39 +1,35 @@
 class WavefrontBundle < Formula
   desc "Build and maintain versioned layers in a wavefront edge-proxy bundle"
   homepage "https://github.com/alternet-dev/wavefront"
+  version "0.8.0"
   license any_of: ["MIT", "Apache-2.0"]
 
   on_macos do
-    # We only ship an arm64-mac binary. `depends_on arch: :arm64` aborts
-    # `brew install` on Intel macOS before any URL is fetched. The
-    # `on_intel` block below reuses the arm64 URL as a stub so that
-    # `brew readall --os=all --arch=all` (which requires a URL for every
-    # OS/arch combination it evaluates) is satisfied; that URL is never
-    # actually downloaded in a real install on Intel macOS.
     depends_on arch: :arm64
-    on_arm do
-      url "https://github.com/alternet-dev/wavefront/releases/download/v0.7.4/wavefront-bundle-v0.7.4-aarch64-apple-darwin.tar.gz"
-      sha256 "575f2f12cb4d0b2f02c737737828cce2cccea1a04af399cea87ccfc94b4b5dd6"
-    end
-    on_intel do
-      url "https://github.com/alternet-dev/wavefront/releases/download/v0.7.4/wavefront-bundle-v0.7.4-aarch64-apple-darwin.tar.gz"
-      sha256 "575f2f12cb4d0b2f02c737737828cce2cccea1a04af399cea87ccfc94b4b5dd6"
-    end
+    depends_on "go" => :build
+    url "https://github.com/alternet-dev/wavefront.git",
+        tag: "v0.8.0",
+        revision: "94f4952e9affb89c3571ba2e69bc1bc3bb139bf4"
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/alternet-dev/wavefront/releases/download/v0.7.4/wavefront-bundle-v0.7.4-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "d0afdb45cff8d7152dad0d56f0de5331f6bd0335ed88b575af86647098ce5927"
+      url "https://github.com/alternet-dev/wavefront/releases/download/v0.8.0/wavefront-bundle-v0.8.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "08331e808c8d4aae6a2d9ec1b318e3e5b26498c9b12271a8116adfd647e78471"
     end
     on_arm do
-      url "https://github.com/alternet-dev/wavefront/releases/download/v0.7.4/wavefront-bundle-v0.7.4-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "7ee5aa9307a21cec846a8be65fd998e6a79c708576b38eea57a9806cd2f83c0e"
+      url "https://github.com/alternet-dev/wavefront/releases/download/v0.8.0/wavefront-bundle-v0.8.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "09785d414efdfd7bf98bc69ee8e7d139705fa2c2831502718b75a2fbfa7acec2"
     end
   end
 
   def install
-    bin.install "wavefront-bundle"
+    if OS.mac?
+      ENV["CGO_ENABLED"] = "0"
+      system "go", "build", *std_go_args(output: bin/"wavefront-bundle"), "./cmd/wavefront-bundle"
+    else
+      bin.install "wavefront-bundle"
+    end
     doc.install "README.md", "LICENSE-MIT", "LICENSE-APACHE"
   end
 
