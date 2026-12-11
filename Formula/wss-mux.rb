@@ -4,36 +4,28 @@ class WssMux < Formula
   license any_of: ["MIT", "Apache-2.0"]
 
   on_macos do
-    # We only ship an arm64-mac binary. `depends_on arch: :arm64` aborts
-    # `brew install` on Intel macOS before any URL is fetched. The
-    # `on_intel` block below reuses the arm64 URL as a stub so that
-    # `brew readall --os=all --arch=all` (which requires a URL for every
-    # OS/arch combination it evaluates) is satisfied; that URL is never
-    # actually downloaded in a real install on Intel macOS.
+    url "https://github.com/alternet-dev/wss-mux.git", tag: "v0.7.0", revision: "a98fa58f6a0480cf9730be1fe38a770d1fb56621"
     depends_on arch: :arm64
-    on_arm do
-      url "https://github.com/alternet-dev/wss-mux/releases/download/v0.6.2/wss-mux-v0.6.2-aarch64-apple-darwin.tar.gz"
-      sha256 "e63d5c03ae3a610f1f71d7f4fa259142a1651182a32fa1d4e2a21fd169f0631b"
-    end
-    on_intel do
-      url "https://github.com/alternet-dev/wss-mux/releases/download/v0.6.2/wss-mux-v0.6.2-aarch64-apple-darwin.tar.gz"
-      sha256 "e63d5c03ae3a610f1f71d7f4fa259142a1651182a32fa1d4e2a21fd169f0631b"
-    end
+    depends_on "rust" => :build
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/alternet-dev/wss-mux/releases/download/v0.6.2/wss-mux-v0.6.2-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "25a7da974a369508bf9184a5e4a829f49b76f3320e7c1a187380aed324a0d425"
+      url "https://github.com/alternet-dev/wss-mux/releases/download/v0.7.0/wss-mux-v0.7.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "96a3148b74b3125824e088238d9af75d9c855a61af122688d676d468704a2aba"
     end
     on_arm do
-      url "https://github.com/alternet-dev/wss-mux/releases/download/v0.6.2/wss-mux-v0.6.2-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "42f21452d5b0e1aa3b66f63c9a9850ff8dcc4d069da9c1601853625b7f2a1d85"
+      url "https://github.com/alternet-dev/wss-mux/releases/download/v0.7.0/wss-mux-v0.7.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "d0f7b79ac9a8cb4f34a17a3e78240e42f0aa9f9d4a9b5709c9e215df0dabc8d6"
     end
   end
 
   def install
-    bin.install "wss-mux"
+    if OS.mac?
+      system "cargo", "install", *std_cargo_args, "--bin", "wss-mux"
+    else
+      bin.install "wss-mux"
+    end
     doc.install "README.md", "LICENSE-MIT", "LICENSE-APACHE"
   end
 
